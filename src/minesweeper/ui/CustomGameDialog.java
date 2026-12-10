@@ -38,10 +38,12 @@ public class CustomGameDialog extends JDialog {
         form.add(new JLabel("Mines:"));
         form.add(minesSpinner);
 
-        JButton cancelButton = new JButton("Cancel");
+        CrystalButton cancelButton = new CrystalButton("Cancel");
+        cancelButton.setPreferredSize(new Dimension(150, 56));
         cancelButton.addActionListener(e -> dispose());
 
-        JButton startButton = new JButton("Start");
+        CrystalButton startButton = new CrystalButton("Start", CrystalButton.Kind.PRIMARY);
+        startButton.setPreferredSize(new Dimension(150, 56));
         startButton.addActionListener(e -> onStart());
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));

@@ -42,6 +42,12 @@ public class MainWindow extends JFrame {
     public MainWindow() {
         super(GameInfo.TITLE);
 
+        // Icon của cửa sổ (góc trên trái + thanh taskbar)
+        Image appIcon = Images.load("/images/app_icon.png");
+        if (appIcon != null) {
+            setIconImage(appIcon);
+        }
+
         // Closing the window (X button) saves the settings first, then quits
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {

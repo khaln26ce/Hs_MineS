@@ -38,10 +38,11 @@ public class RecordPanel extends JPanel {
         box.add(Box.createVerticalStrut(30));
 
         // ----- 2 nút: Reset và Back -----
-        JButton resetButton = createButton("Reset");
+        CrystalButton resetButton = createButton("Reset", CrystalButton.Kind.DANGER);
         resetButton.addActionListener(e -> confirmReset());
 
-        JButton backButton = createButton("Back");
+        CrystalButton backButton = new CrystalButton("Back", CrystalButton.Kind.NORMAL, CrystalButton.Style.BACK);
+        backButton.setPreferredSize(new Dimension(200, 60));
         backButton.addActionListener(e -> window.showScreen(MainWindow.SCREEN_MENU));
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
@@ -55,11 +56,9 @@ public class RecordPanel extends JPanel {
         refresh();
     }
 
-    private JButton createButton(String text) {
-        JButton button = new JButton(text);
-        button.setFont(new Font("SansSerif", Font.PLAIN, 20));
-        button.setFocusPainted(false);
-        button.setPreferredSize(new Dimension(160, 46));
+    private CrystalButton createButton(String text, CrystalButton.Kind kind) {
+        CrystalButton button = new CrystalButton(text, kind);
+        button.setPreferredSize(new Dimension(200, 62));
         return button;
     }
 

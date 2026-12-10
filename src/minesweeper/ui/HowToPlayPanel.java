@@ -55,11 +55,10 @@ public class HowToPlayPanel extends JPanel {
         box.add(guide);
         box.add(Box.createVerticalStrut(20));
 
-        JButton backButton = new JButton("Back");
-        backButton.setFont(new Font("SansSerif", Font.PLAIN, 20));
-        backButton.setFocusPainted(false);
+        CrystalButton backButton = new CrystalButton("Back", CrystalButton.Kind.NORMAL, CrystalButton.Style.BACK);
         backButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-        backButton.setMaximumSize(new Dimension(200, 46));
+        backButton.setPreferredSize(new Dimension(200, 60));
+        backButton.setMaximumSize(new Dimension(200, 60));
         backButton.addActionListener(e -> window.showScreen(returnScreen));
         box.add(backButton);
 

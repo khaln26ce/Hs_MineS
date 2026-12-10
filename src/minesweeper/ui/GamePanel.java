@@ -47,13 +47,13 @@ public class GamePanel extends JPanel {
         JPanel bar = new JPanel(new BorderLayout());
         bar.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
 
-        JButton menuButton = new JButton("Menu");
-        menuButton.setFocusPainted(false);
+        CrystalButton menuButton = new CrystalButton("Menu", CrystalButton.Kind.NORMAL, CrystalButton.Style.COMPACT);
+        menuButton.setPreferredSize(new Dimension(84, 38));
         menuButton.addActionListener(e -> backToMenu());
 
-        JButton resetButton = new JButton("Reset");
-        resetButton.setFont(new Font("SansSerif", Font.BOLD, 18));
-        resetButton.setFocusPainted(false);
+        CrystalButton resetButton = new CrystalButton("Reset", CrystalButton.Kind.PRIMARY, CrystalButton.Style.COMPACT);
+        resetButton.setFont(new Font("SansSerif", Font.BOLD, 16));
+        resetButton.setPreferredSize(new Dimension(104, 42));
         resetButton.addActionListener(e -> resetGame());
 
         Font infoFont = new Font("Monospaced", Font.BOLD, 22);

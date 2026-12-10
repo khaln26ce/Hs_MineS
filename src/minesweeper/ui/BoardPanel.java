@@ -7,6 +7,7 @@ import minesweeper.game.GameState;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
@@ -186,14 +187,23 @@ public class BoardPanel extends JPanel {
         boolean lost = board.getState() == GameState.LOST;
 
         if (cell.isRevealed()) {
-            g2.setColor(board.isExplodedCell(row, col) ? theme.exploded : theme.cellRevealed);
+            boolean exploded = board.isExplodedCell(row, col);
+            g2.setColor(exploded ? theme.exploded : theme.cellRevealed);
             g2.fillRect(x, y, size, size);
 
             if (cell.isMine()) {
                 if (cell.isFlagged()) {
-                    drawFlag(g2, x, y, size);
+                    if (!drawIcon(g2, "flag", x, y, size)) {
+                        drawFlag(g2, x, y, size);
+                    }
+                } else if (exploded) {
+                    if (!drawIcon(g2, "mine_exploded", x, y, size)) {
+                        drawMine(g2, x, y, size);
+                    }
                 } else {
-                    drawMine(g2, x, y, size);
+                    if (!drawIcon(g2, "mine", x, y, size)) {
+                        drawMine(g2, x, y, size);
+                    }
                 }
             } else if (cell.getAdjacentMines() > 0) {
                 drawNumber(g2, cell.getAdjacentMines(), x, y, size, numberFont);
@@ -204,15 +214,34 @@ public class BoardPanel extends JPanel {
             g2.fillRect(x, y, size, size);
 
             if (cell.isFlagged()) {
-                drawFlag(g2, x, y, size);
-                if (lost && !cell.isMine()) {
-                    drawCross(g2, x, y, size);
+                boolean wrongFlag = lost && !cell.isMine();
+                if (wrongFlag) {
+                    if (!drawIcon(g2, "flag_wrong", x, y, size)) {
+                        drawFlag(g2, x, y, size);
+                        drawCross(g2, x, y, size);
+                    }
+                } else {
+                    if (!drawIcon(g2, "flag", x, y, size)) {
+                        drawFlag(g2, x, y, size);
+                    }
                 }
             }
         }
 
         g2.setColor(theme.gridLine);
         g2.drawRect(x, y, size, size);
+    }
+
+    /** Vẽ icon PNG vào giữa ô. Trả về false nếu không tìm thấy ảnh (để vẽ kiểu cũ thay thế). */
+    private boolean drawIcon(Graphics2D g2, String name, int x, int y, int size) {
+        int iconSize = Math.max(1, size - 4);
+        BufferedImage image = Images.icon(name, iconSize);
+        if (image == null) {
+            return false;
+        }
+        int offset = (size - iconSize) / 2;
+        g2.drawImage(image, x + offset, y + offset, null);
+        return true;
     }
 
     private void drawNumber(Graphics2D g2, int number, int x, int y, int size, Font font) {

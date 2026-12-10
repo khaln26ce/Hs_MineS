@@ -88,10 +88,7 @@ public class NowPlayingPanel extends JPanel {
     }
 
     private JButton smallButton(String text, ActionListener action) {
-        JButton button = new JButton(text);
-        button.setFont(new Font("SansSerif", Font.BOLD, 12));
-        button.setFocusPainted(false);
-        button.setMargin(new Insets(2, 8, 2, 8));
+        CrystalButton button = new CrystalButton(text, CrystalButton.Kind.NORMAL, CrystalButton.Style.COMPACT);
         button.addActionListener(action);
         return button;
     }

@@ -12,9 +12,9 @@ public class SettingsPanel extends JPanel {
     private final JPanel form = new JPanel(new GridBagLayout());
     private int formRow = 0;
 
-    private final JButton themeButton = new JButton();
-    private final JButton popupButton = new JButton();
-    private final JButton windowModeButton = new JButton();
+    private final CrystalButton themeButton = settingButton("");
+    private final CrystalButton popupButton = settingButton("");
+    private final CrystalButton windowModeButton = settingButton("");
     private final MainWindow window;
     private final NowPlayingPanel nowPlaying;
 
@@ -46,41 +46,30 @@ public class SettingsPanel extends JPanel {
         addRow("Sound Effects",
                 createVolumeSlider(SoundManager.getSfxVolume(), SoundManager::setSfxVolume, true));
 
-        popupButton.setFocusPainted(false);
-        popupButton.setPreferredSize(new Dimension(160, 32));
         popupButton.addActionListener(e -> nowPlaying.togglePopupShown());
         addRow("Now Playing Popup", withHint(popupButton, "Shortcut: M"));
 
-        JButton resetPositionButton = new JButton("Reset Position");
-        resetPositionButton.setFocusPainted(false);
-        resetPositionButton.setPreferredSize(new Dimension(160, 32));
+        CrystalButton resetPositionButton = settingButton("Reset Position");
         resetPositionButton.addActionListener(e -> nowPlaying.resetPosition());
         addRow("Popup Position", resetPositionButton);
 
         addSection("Display");
-        themeButton.setFocusPainted(false);
-        themeButton.setPreferredSize(new Dimension(160, 32));
         themeButton.addActionListener(e -> ThemeManager.toggle());
         addRow("Dark Mode", themeButton);
 
-        windowModeButton.setFocusPainted(false);
-        windowModeButton.setPreferredSize(new Dimension(160, 32));
         windowModeButton.addActionListener(e -> window.setWindowMode(window.getWindowMode().next()));
         addRow("Window Mode", withHint(windowModeButton, "F11: Fullscreen"));
 
         addSection("Help");
-        JButton howToPlayButton = new JButton("Open");
-        howToPlayButton.setFocusPainted(false);
-        howToPlayButton.setPreferredSize(new Dimension(160, 32));
+        CrystalButton howToPlayButton = settingButton("Open");
         howToPlayButton.addActionListener(e -> window.showHowToPlay(MainWindow.SCREEN_SETTINGS));
         addRow("How to Play", howToPlayButton);
 
         box.add(Box.createVerticalStrut(25));
-        JButton backButton = new JButton("Back");
-        backButton.setFont(new Font("SansSerif", Font.PLAIN, 20));
-        backButton.setFocusPainted(false);
+        CrystalButton backButton = new CrystalButton("Back", CrystalButton.Kind.NORMAL, CrystalButton.Style.BACK);
         backButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-        backButton.setMaximumSize(new Dimension(200, 46));
+        backButton.setPreferredSize(new Dimension(200, 56));
+        backButton.setMaximumSize(new Dimension(200, 56));
         backButton.addActionListener(e -> window.showScreen(MainWindow.SCREEN_MENU));
         box.add(backButton);
 
@@ -110,6 +99,13 @@ public class SettingsPanel extends JPanel {
 
     // ================= FORM HELPERS =================
 
+    /** Nút kiểu SETTING (hình bình hành) dùng cho các dòng trong Settings. */
+    private static CrystalButton settingButton(String text) {
+        CrystalButton button = new CrystalButton(text, CrystalButton.Kind.NORMAL, CrystalButton.Style.SETTING);
+        button.setPreferredSize(new Dimension(170, 44));
+        return button;
+    }
+
     private void addSection(String text) {
         JLabel label = new JLabel(text.toUpperCase());
         label.setFont(new Font("SansSerif", Font.BOLD, 14));
@@ -130,18 +126,18 @@ public class SettingsPanel extends JPanel {
         GridBagConstraints c = new GridBagConstraints();
         c.gridy = formRow++;
         c.anchor = GridBagConstraints.WEST;
-        c.insets = new Insets(6, 0, 6, 30);
+        c.insets = new Insets(3, 0, 3, 30);
 
         c.gridx = 0;
         form.add(label, c);
 
         c.gridx = 1;
-        c.insets = new Insets(6, 0, 6, 0);
+        c.insets = new Insets(3, 0, 3, 0);
         form.add(control, c);
     }
 
     private JComponent createVolumeSlider(int initial, IntConsumer onChange, boolean previewSfx) {
-        JSlider slider = new JSlider(0, 100, initial);
+        CrystalSlider slider = new CrystalSlider(0, 100, initial);
         slider.setOpaque(false);
         slider.setPreferredSize(new Dimension(220, 30));
 

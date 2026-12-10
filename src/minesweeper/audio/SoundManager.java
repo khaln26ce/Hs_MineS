@@ -21,7 +21,9 @@ public final class SoundManager {
     public static final String SFX_FLAG = "flag";
     public static final String SFX_EXPLOSION = "explosion";
     public static final String SFX_WIN = "win";
-    private static final String[] SFX_NAMES = {SFX_CLICK, SFX_FLAG, SFX_EXPLOSION, SFX_WIN};
+    public static final String SFX_HOVER = "hover";
+    public static final String SFX_PRESS = "press";
+    private static final String[] SFX_NAMES = {SFX_CLICK, SFX_FLAG, SFX_EXPLOSION, SFX_WIN, SFX_HOVER, SFX_PRESS};
 
     private static final List<Runnable> listeners = new ArrayList<>();
     private static final Map<String, LoadedSound> sfx = new HashMap<>();

@@ -30,36 +30,31 @@ public class DifficultyPanel extends JPanel {
 
         for (Difficulty d : Difficulty.values()) {
             String detail = d.getRows() + " x " + d.getCols() + ", " + d.getMines() + " mines";
-            addButton(box, twoLineText(d.getDisplayName(), detail),
+            addButton(box, d.getDisplayName(), detail,
                     e -> window.startGame(d.getRows(), d.getCols(), d.getMines()));
         }
-        addButton(box, twoLineText("Custom", "Choose rows, columns and mines"),
-                e -> openCustomDialog());
+        addButton(box, "Custom", "Choose rows, columns and mines", e -> openCustomDialog());
 
-        box.add(Box.createVerticalStrut(15));
-        addButton(box, "Back", e -> window.showScreen(MainWindow.SCREEN_MENU));
+        box.add(Box.createVerticalStrut(10));
+        addButton(box, "Back", null, e -> window.showScreen(MainWindow.SCREEN_MENU));
 
         add(box);
     }
 
-    private String twoLineText(String title, String detail) {
-        return "<html><center>" + title + "<br><small>" + detail + "</small></center></html>";
-    }
-
-    private void addButton(JPanel box, String text, ActionListener action) {
-        JButton button = new JButton(text);
-        button.setFont(new Font("SansSerif", Font.PLAIN, 20));
+    /** Thêm một nút. "detail" là dòng chữ nhỏ bên dưới (null = không có). */
+    private void addButton(JPanel box, String text, String detail, ActionListener action) {
+        CrystalButton.Style style = detail == null ? CrystalButton.Style.BACK : CrystalButton.Style.TILE;
+        CrystalButton button = new CrystalButton(text, CrystalButton.Kind.NORMAL, style);
+        button.setSubtitle(detail);
         button.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        Dimension size = new Dimension(320, 64);
+        Dimension size = detail == null ? new Dimension(200, 60) : new Dimension(360, 82);
         button.setPreferredSize(size);
         button.setMaximumSize(size);
 
-        button.setFocusPainted(false);
         button.addActionListener(action);
-
         box.add(button);
-        box.add(Box.createVerticalStrut(12));
+        box.add(Box.createVerticalStrut(4));
     }
 
     public int getCustomRows() {

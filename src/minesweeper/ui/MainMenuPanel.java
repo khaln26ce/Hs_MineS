@@ -24,28 +24,25 @@ public class MainMenuPanel extends JPanel {
         box.add(title);
         box.add(Box.createVerticalStrut(40));
 
-        addMenuButton(box, "Play", e -> window.showScreen(MainWindow.SCREEN_DIFFICULTY));
-        addMenuButton(box, "Records", e -> window.showScreen(MainWindow.SCREEN_RECORDS));
-        addMenuButton(box, "Settings", e -> window.showScreen(MainWindow.SCREEN_SETTINGS));
-        addMenuButton(box, "Exit", e -> confirmExit());
+        addMenuButton(box, "Play", CrystalButton.Kind.PRIMARY, e -> window.showScreen(MainWindow.SCREEN_DIFFICULTY));
+        addMenuButton(box, "Records", CrystalButton.Kind.NORMAL, e -> window.showScreen(MainWindow.SCREEN_RECORDS));
+        addMenuButton(box, "Settings", CrystalButton.Kind.NORMAL, e -> window.showScreen(MainWindow.SCREEN_SETTINGS));
+        addMenuButton(box, "Exit", CrystalButton.Kind.DANGER, e -> confirmExit());
 
         add(box);
     }
 
-    private void addMenuButton(JPanel box, String text, ActionListener action) {
-        JButton button = new JButton(text);
-        button.setFont(new Font("SansSerif", Font.PLAIN, 22));
+    private void addMenuButton(JPanel box, String text, CrystalButton.Kind kind, ActionListener action) {
+        CrystalButton button = new CrystalButton(text, kind);
         button.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        Dimension size = new Dimension(260, 50);
+        Dimension size = new Dimension(300, 64);
         button.setPreferredSize(size);
         button.setMaximumSize(size);
 
-        button.setFocusPainted(false);
         button.addActionListener(action);
-
         box.add(button);
-        box.add(Box.createVerticalStrut(15));
+        box.add(Box.createVerticalStrut(6));
     }
 
     /////Hàm này để dành khi nào update thì dùng xd/////
