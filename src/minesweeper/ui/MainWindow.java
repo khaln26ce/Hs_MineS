@@ -31,6 +31,7 @@ public class MainWindow extends JFrame {
     private final DifficultyPanel difficultyPanel;
     private final RecordPanel recordsPanel;
     private final NowPlayingPanel nowPlaying = new NowPlayingPanel();
+    private final EffectLayer effects = new EffectLayer();
     private String currentScreen = SCREEN_MENU;
 
     // Window mode (windowed / maximized / fullscreen)
@@ -73,10 +74,12 @@ public class MainWindow extends JFrame {
         // "Now Playing" popup floats above every screen
         JLayeredPane layers = getLayeredPane();
         layers.add(nowPlaying, JLayeredPane.PALETTE_LAYER);
+        layers.add(effects, JLayeredPane.DRAG_LAYER);       // lớp hiệu ứng nằm trên cùng
         layers.addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
                 nowPlaying.reposition();
+                effects.setBounds(0, 0, layers.getWidth(), layers.getHeight());
             }
         });
 
@@ -192,13 +195,28 @@ public class MainWindow extends JFrame {
 
     // ================= SCREENS =================
 
+    /** Chuyển màn có hiệu ứng mờ dần (nếu cửa sổ đang hiện trên màn hình). */
     public void showScreen(String name) {
+        if (isShowing()) {
+            effects.fadeThrough(() -> switchScreen(name));
+        } else {
+            switchScreen(name);
+        }
+    }
+
+    /** Đổi màn ngay lập tức, không hiệu ứng. */
+    private void switchScreen(String name) {
         if (SCREEN_RECORDS.equals(name)) {
             recordsPanel.refresh();   // đọc lại kỷ lục mới nhất
         }
         currentScreen = name;
         cardLayout.show(screens, name);
         SoundManager.setGameMode(SCREEN_GAME.equals(name));
+    }
+
+    /** Loé trắng khi vừa mở game. */
+    public void playIntroFlash() {
+        effects.flash(Color.WHITE, 600);
     }
 
     public void startGame(int rows, int cols, int mines) {
