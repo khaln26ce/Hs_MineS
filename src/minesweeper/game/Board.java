@@ -238,12 +238,31 @@ public class Board {
         return mineCount;
     }
 
+    /** Số ô an toàn đã mở. */
+    public int getRevealedCount() {
+        return revealedCount;
+    }
+
+    /** Tổng số ô an toàn (không có mìn). */
+    public int getSafeCellCount() {
+        return rows * cols - mineCount;
+    }
+
     public int getRemainingMines() {
         return mineCount - flagCount;
     }
 
     public GameState getState() {
         return state;
+    }
+
+    /** Hàng / cột của ô mìn vừa đạp phải (-1 nếu chưa đạp). */
+    public int getExplodedRow() {
+        return explodedRow;
+    }
+
+    public int getExplodedCol() {
+        return explodedCol;
     }
 
     public boolean isExplodedCell(int row, int col) {

@@ -29,7 +29,7 @@ public class SettingsPanel extends JPanel {
         box.setLayout(new BoxLayout(box, BoxLayout.Y_AXIS));
 
         JLabel title = new JLabel("SETTINGS");
-        title.setFont(new Font("SansSerif", Font.BOLD, 40));
+        title.setFont(new Font(GameFonts.TITLE, Font.PLAIN, 40));
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
         box.add(title);
         box.add(Box.createVerticalStrut(20));
@@ -80,7 +80,7 @@ public class SettingsPanel extends JPanel {
 
         // ----- Version in the bottom-right corner -----
         JLabel versionLabel = new JLabel(GameInfo.TITLE + " " + GameInfo.VERSION);
-        versionLabel.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        versionLabel.setFont(new Font(GameFonts.UI, Font.PLAIN, 12));
 
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 8));
         footer.setOpaque(false);
@@ -108,7 +108,7 @@ public class SettingsPanel extends JPanel {
 
     private void addSection(String text) {
         JLabel label = new JLabel(text.toUpperCase());
-        label.setFont(new Font("SansSerif", Font.BOLD, 14));
+        label.setFont(new Font(GameFonts.UI, Font.BOLD, 14));
 
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0;
@@ -121,7 +121,7 @@ public class SettingsPanel extends JPanel {
 
     private void addRow(String labelText, JComponent control) {
         JLabel label = new JLabel(labelText);
-        label.setFont(new Font("SansSerif", Font.PLAIN, 16));
+        label.setFont(new Font(GameFonts.UI, Font.PLAIN, 16));
 
         GridBagConstraints c = new GridBagConstraints();
         c.gridy = formRow++;
@@ -162,7 +162,7 @@ public class SettingsPanel extends JPanel {
 
     private JComponent withHint(JComponent control, String hint) {
         JLabel hintLabel = new JLabel(hint);
-        hintLabel.setFont(new Font("SansSerif", Font.ITALIC, 12));
+        hintLabel.setFont(new Font(GameFonts.UI, Font.ITALIC, 12));
 
         JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         row.setOpaque(false);

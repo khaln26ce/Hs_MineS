@@ -32,6 +32,8 @@ public class MainWindow extends JFrame {
     private final RecordPanel recordsPanel;
     private final NowPlayingPanel nowPlaying = new NowPlayingPanel();
     private final EffectLayer effects = new EffectLayer();
+    private final ConfirmOverlay confirm = new ConfirmOverlay();
+    private final GameOverOverlay gameOver = new GameOverOverlay();
     private String currentScreen = SCREEN_MENU;
 
     // Window mode (windowed / maximized / fullscreen)
@@ -54,7 +56,7 @@ public class MainWindow extends JFrame {
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                exitGame();
+                askToQuit();
             }
         });
 
@@ -74,12 +76,16 @@ public class MainWindow extends JFrame {
         // "Now Playing" popup floats above every screen
         JLayeredPane layers = getLayeredPane();
         layers.add(nowPlaying, JLayeredPane.PALETTE_LAYER);
+        layers.add(gameOver, Integer.valueOf(JLayeredPane.PALETTE_LAYER - 1));   // màn kết quả, nằm dưới popup nhạc
+        layers.add(confirm, JLayeredPane.MODAL_LAYER);      // bảng hỏi "có chắc không?"
         layers.add(effects, JLayeredPane.DRAG_LAYER);       // lớp hiệu ứng nằm trên cùng
         layers.addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
                 nowPlaying.reposition();
                 effects.setBounds(0, 0, layers.getWidth(), layers.getHeight());
+                confirm.setBounds(0, 0, layers.getWidth(), layers.getHeight());
+                gameOver.reposition();
             }
         });
 
@@ -100,8 +106,15 @@ public class MainWindow extends JFrame {
         addShortcut(KeyEvent.VK_M, "toggleNowPlaying", nowPlaying::togglePopupShown);
         addShortcut(KeyEvent.VK_F11, "toggleFullscreen", this::toggleFullscreen);
         addShortcut(KeyEvent.VK_ESCAPE, "leaveFullscreen", () -> {
-            if (windowMode == WindowMode.FULLSCREEN) {
+            if (confirm.isOpen()) {
+                confirm.cancel();                 // đang hỏi thoát: Esc = ở lại
+            } else if (windowMode == WindowMode.FULLSCREEN) {
                 toggleFullscreen();
+            }
+        });
+        addShortcut(KeyEvent.VK_ENTER, "confirmDialog", () -> {
+            if (confirm.isOpen()) {
+                confirm.confirm();                // đang hỏi thoát: Enter = đồng ý
             }
         });
         addShortcut(KeyEvent.VK_F2, "newGameF2", this::resetIfPlaying);
@@ -187,6 +200,20 @@ public class MainWindow extends JFrame {
         SettingConfig.save();
     }
 
+    /** Hỏi người chơi có chắc muốn thoát không. Hỏi lần 2 (bấm X khi đang hỏi) thì thoát luôn. */
+    public void askToQuit() {
+        if (confirm.isOpen()) {
+            quitWithFade();
+            return;
+        }
+        confirm.ask("LEAVE THE GAME?", "Your settings and records are saved.", "Quit", this::quitWithFade);
+    }
+
+    /** Màn hình mờ dần rồi mới thoát, không tắt cái "phụt". */
+    private void quitWithFade() {
+        effects.fadeThrough(this::exitGame);
+    }
+
     /** Save, then quit. Used by the Exit button and the window's X button. */
     public void exitGame() {
         saveSettings();
@@ -212,6 +239,20 @@ public class MainWindow extends JFrame {
         currentScreen = name;
         cardLayout.show(screens, name);
         SoundManager.setGameMode(SCREEN_GAME.equals(name));
+    }
+
+    public GameOverOverlay getGameOver() {
+        return gameOver;
+    }
+
+    /** Hiệu ứng trúng đòn khi đạp mìn. */
+    public void playDamage() {
+        effects.damage();
+    }
+
+    /** Loé xanh khi thắng. */
+    public void playWinFlash() {
+        effects.flash(new Color(170, 255, 190), 700);
     }
 
     /** Loé trắng khi vừa mở game. */

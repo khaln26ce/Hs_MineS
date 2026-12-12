@@ -26,7 +26,7 @@ public class RecordPanel extends JPanel {
 
         // ----- Tiêu đề -----
         JLabel title = new JLabel("RECORDS");
-        title.setFont(new Font("SansSerif", Font.BOLD, 40));
+        title.setFont(new Font(GameFonts.TITLE, Font.PLAIN, 40));
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
         box.add(title);
         box.add(Box.createVerticalStrut(30));   // khoảng trống 30px
@@ -103,7 +103,7 @@ public class RecordPanel extends JPanel {
     /** Thêm một ô chữ vào bảng, ở hàng "row", cột "col". */
     private void addCell(String text, int row, int col, boolean bold) {
         JLabel label = new JLabel(text);
-        label.setFont(new Font("SansSerif", bold ? Font.BOLD : Font.PLAIN, 18));
+        label.setFont(new Font(GameFonts.UI, bold ? Font.BOLD : Font.PLAIN, 18));
 
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = col;

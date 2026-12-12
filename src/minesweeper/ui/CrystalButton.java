@@ -60,7 +60,7 @@ public class CrystalButton extends JButton {
             case SETTING -> 14;
             case COMPACT -> 13;
         };
-        setFont(new Font("SansSerif", Font.BOLD, fontSize));
+        setFont(new Font(GameFonts.UI, Font.BOLD, fontSize));
 
         // Mỗi 15ms nhích "progress" về phía 0 hoặc 1 => hiệu ứng chuyển mượt
         animation = new Timer(15, e -> {
@@ -90,6 +90,16 @@ public class CrystalButton extends JButton {
                 animation.start();
             }
         });
+    }
+
+    /** Màu của nút (NORMAL / PRIMARY / DANGER), cho lớp con dùng. */
+    protected Kind getKind() {
+        return kind;
+    }
+
+    /** Mức hover hiện tại: 0 = bình thường, 1 = hover hoàn toàn (cho lớp con dùng). */
+    protected float hoverProgress() {
+        return progress;
     }
 
     /** Thêm dòng chữ nhỏ bên dưới, ví dụ "9 x 9, 10 mines". */

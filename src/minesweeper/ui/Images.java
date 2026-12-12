@@ -1,6 +1,9 @@
 package minesweeper.ui;
 
 import javax.imageio.ImageIO;
+import javax.swing.Icon;
+import java.awt.Component;
+import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -81,5 +84,52 @@ public final class Images {
                 return current;
             }
         }
+    }
+
+    /** Icon cho JLabel, luôn nét kể cả khi Windows phóng to 125% / 150%. Không có file thì trả về null. */
+    public static Icon sharpIcon(String path, int width, int height) {
+        if (load(path) == null) {
+            return null;
+        }
+        return new Icon() {
+            @Override
+            public int getIconWidth() {
+                return width;
+            }
+
+            @Override
+            public int getIconHeight() {
+                return height;
+            }
+
+            @Override
+            public void paintIcon(Component c, Graphics g, int x, int y) {
+                Graphics2D g2 = (Graphics2D) g;
+                double scale = g2.getTransform().getScaleX();
+                BufferedImage image = scaled(path, (int) Math.ceil(width * scale), (int) Math.ceil(height * scale));
+                g2.drawImage(image, x, y, width, height, null);
+            }
+        };
+    }
+
+    /** Ảnh trắng được tô lại bằng một màu (giữ nguyên phần trong suốt). Kết quả được nhớ lại. */
+    public static BufferedImage tinted(String path, int width, int height, java.awt.Color color) {
+        String key = path + "@" + width + "x" + height + "#" + Integer.toHexString(color.getRGB());
+        if (cache.containsKey(key)) {
+            return cache.get(key);
+        }
+        BufferedImage source = scaled(path, width, height);
+        BufferedImage result = null;
+        if (source != null) {
+            result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g = result.createGraphics();
+            g.drawImage(source, 0, 0, null);
+            g.setComposite(java.awt.AlphaComposite.SrcAtop);   // chỉ tô lên phần đã có hình
+            g.setColor(color);
+            g.fillRect(0, 0, width, height);
+            g.dispose();
+        }
+        cache.put(key, result);
+        return result;
     }
 }

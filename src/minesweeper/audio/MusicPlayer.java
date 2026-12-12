@@ -47,6 +47,28 @@ class MusicPlayer {
         }
     }
 
+    /** Mở sẵn bài hiện tại nhưng chưa phát, để lúc cần là phát được ngay. */
+    void preload() {
+        suspended = true;
+        if (clip == null) {
+            playTrack(trackIndex);
+        }
+    }
+
+    /** Phát lại từ đầu bài hiện tại (dùng cho nhạc thua). */
+    void restart() {
+        suspended = false;
+        paused = false;
+        Clip current = clip;
+        if (current == null) {
+            playTrack(trackIndex);
+            return;
+        }
+        current.setFramePosition(0);     // tua về đầu bài, không cần đọc lại file
+        current.start();
+        onChange.run();
+    }
+
     /** Stop for now but remember the position, so activate() continues from there. */
     void suspend() {
         suspended = true;
@@ -112,7 +134,7 @@ class MusicPlayer {
                 }
             });
 
-            SoundManager.applyVolume(newClip, volume);
+            SoundManager.applyMusicVolume(newClip, volume);
             paused = false;
             clip = newClip;
             if (!suspended) {
@@ -139,6 +161,15 @@ class MusicPlayer {
         return clip != null && !paused && !suspended;
     }
 
+    /** Đang phát tới mili-giây thứ mấy của bài (-1 nếu không phát). */
+    long positionMillis() {
+        Clip current = clip;
+        if (current == null || !isPlaying()) {
+            return -1;
+        }
+        return (long) (current.getFramePosition() * 1000L / current.getFormat().getFrameRate());
+    }
+
     boolean hasMusic() {
         return !playlist.isEmpty();
     }
@@ -160,7 +191,7 @@ class MusicPlayer {
         this.volume = Math.max(0, Math.min(100, volume));
         Clip current = clip;
         if (current != null) {
-            SoundManager.applyVolume(current, this.volume);
+            SoundManager.applyMusicVolume(current, this.volume);
         }
     }
 }

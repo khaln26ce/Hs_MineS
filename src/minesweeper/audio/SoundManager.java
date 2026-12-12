@@ -30,12 +30,14 @@ public final class SoundManager {
 
     private static final MusicPlayer menuMusic = new MusicPlayer("menu_music", 45, SoundManager::notifyListeners);
     private static final MusicPlayer gameMusic = new MusicPlayer("music", 45, SoundManager::notifyListeners);
+    private static final MusicPlayer loseMusic = new MusicPlayer("lose_music", 45, SoundManager::notifyListeners);
     private static boolean gameMode = false;
 
     private static int sfxVolume = 80;
 
     /** 1 = old behaviour (loud at low %), 3 = natural for human ears. Higher = quieter at low %. */
     private static final double VOLUME_CURVE = 3.0;
+    private static final double MUSIC_CURVE = 2.4;     // nhỏ hơn VOLUME_CURVE = nhạc to hơn ở mức giữa
 
     /** A sound file already decoded into memory. */
     record LoadedSound(AudioFormat format, byte[] data) {
@@ -49,6 +51,8 @@ public final class SoundManager {
     public static void init() {
         menuMusic.loadPlaylist();
         gameMusic.loadPlaylist();
+        loseMusic.loadPlaylist();
+        loseMusic.preload();
 
         for (String name : SFX_NAMES) {
             LoadedSound sound = load("/sfx/" + name + ".wav");
@@ -75,6 +79,7 @@ public final class SoundManager {
     /** true = in a game (game music), false = in the menus (menu music). */
     public static void setGameMode(boolean inGame) {
         gameMode = inGame;
+        loseMusic.suspend();
         inactive().suspend();
         active().activate();
         notifyListeners();
@@ -90,6 +95,31 @@ public final class SoundManager {
 
     private static MusicPlayer inactive() {
         return gameMode ? menuMusic : gameMusic;
+    }
+
+    // ================= NHẠC THUA =================
+
+    /** Tắt nhạc game, phát nhạc thua từ đầu. Trả về false nếu thư mục lose_music trống. */
+    public static boolean playLoseMusic() {
+        if (!loseMusic.hasMusic()) {
+            return false;
+        }
+        gameMusic.suspend();
+        menuMusic.suspend();
+        loseMusic.restart();
+        return true;
+    }
+
+    /** Nhạc thua đang phát tới mili-giây thứ mấy (-1 nếu không phát). */
+    public static long getLoseMusicMillis() {
+        return loseMusic.positionMillis();
+    }
+
+    /** Tắt nhạc thua, cho nhạc game / menu chạy tiếp. */
+    public static void stopLoseMusic() {
+        loseMusic.suspend();
+        active().activate();
+        notifyListeners();
     }
 
     // ================= CONTROLS (used by the Now Playing popup) =================
@@ -138,6 +168,7 @@ public final class SoundManager {
 
     public static void setGameMusicVolume(int volume) {
         gameMusic.setVolume(volume);
+        loseMusic.setVolume(volume);
     }
 
     public static int getSfxVolume() {
@@ -172,7 +203,17 @@ public final class SoundManager {
 
     // ================= HELPERS (also used by MusicPlayer) =================
 
+    /** Âm lượng cho tiếng hiệu ứng (sfx). */
     static void applyVolume(Clip clip, int volume) {
+        applyVolume(clip, volume, VOLUME_CURVE);
+    }
+
+    /** Âm lượng cho nhạc (menu, game, nhạc thua): to hơn sfx một chút ở cùng mức chỉnh. */
+    static void applyMusicVolume(Clip clip, int volume) {
+        applyVolume(clip, volume, MUSIC_CURVE);
+    }
+
+    private static void applyVolume(Clip clip, int volume, double curve) {
         if (!clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
             return;
         }
@@ -182,7 +223,7 @@ public final class SoundManager {
         if (volume <= 0) {
             dB = gain.getMinimum();
         } else {
-            double amplitude = Math.pow(volume / 100.0, VOLUME_CURVE);
+            double amplitude = Math.pow(volume / 100.0, curve);
             dB = (float) (20 * Math.log10(amplitude));
         }
         dB = Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB));

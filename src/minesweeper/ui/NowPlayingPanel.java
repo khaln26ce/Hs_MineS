@@ -4,22 +4,29 @@ import minesweeper.audio.SoundManager;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Popup nhạc: thẻ pha lê kéo thả được, thu nhỏ thành 1 nút nốt nhạc. */
 public class NowPlayingPanel extends JPanel {
 
     private static final int MARGIN = 16;
     private static final int DRAG_THRESHOLD = 4;
-    private static final boolean SHOWN_BY_DEFAULT = false;
 
-    private final JPanel card = new JPanel(new BorderLayout(0, 6));
+    // Thẻ khi mở rộng: tự vẽ nền pha lê
+    private final JPanel card = new JPanel(new BorderLayout(0, 8)) {
+        @Override
+        protected void paintComponent(Graphics g) {
+            paintCard((Graphics2D) g, getWidth(), getHeight());
+        }
+    };
+    private final JLabel header = new JLabel();
     private final JLabel trackLabel = new JLabel();
-    private final JButton playPauseButton;
-    private final JButton showButton;
+    private final EqualizerBars equalizer = new EqualizerBars();
+    private final MediaButton playPauseButton = new MediaButton(MediaButton.Glyph.PAUSE, CrystalButton.Kind.PRIMARY);
+    private final MediaButton showButton = new MediaButton(MediaButton.Glyph.NOTE, CrystalButton.Kind.NORMAL);
     private final List<Runnable> visibilityListeners = new ArrayList<>();
 
     private boolean collapsed = false;
@@ -34,45 +41,64 @@ public class NowPlayingPanel extends JPanel {
         setOpaque(false);
         setLayout(new BorderLayout());
 
-        // ----- Expanded card -----
-        JLabel header = new JLabel("NOW PLAYING");
-        header.setFont(new Font("SansSerif", Font.BOLD, 11));
-
-        JButton hideButton = smallButton("x", e -> setCollapsed(true));
+        // ----- Hàng trên: "NOW PLAYING · MENU" + nút thu nhỏ -----
+        header.setFont(new Font(GameFonts.UI, Font.BOLD, 11));
+        MediaButton hideButton = new MediaButton(MediaButton.Glyph.MINIMIZE, CrystalButton.Kind.NORMAL);
+        hideButton.setPreferredSize(new Dimension(40, 32));
         hideButton.setToolTipText("Minimize");
+        hideButton.addActionListener(e -> setCollapsed(true));
 
         JPanel top = new JPanel(new BorderLayout());
         top.setOpaque(false);
         top.add(header, BorderLayout.WEST);
         top.add(hideButton, BorderLayout.EAST);
 
-        trackLabel.setFont(new Font("SansSerif", Font.BOLD, 15));
-        trackLabel.setPreferredSize(new Dimension(230, 22));
+        // ----- Giữa: cột nhảy theo nhạc + tên bài -----
+        trackLabel.setFont(new Font(GameFonts.UI, Font.BOLD, 16));
+        trackLabel.setPreferredSize(new Dimension(210, 22));
+        JPanel middle = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        middle.setOpaque(false);
+        middle.add(equalizer);
+        middle.add(trackLabel);
 
-        playPauseButton = smallButton("||", e -> SoundManager.togglePause());
+        // ----- Dưới: lùi bài, phát/tạm dừng, qua bài -----
+        MediaButton previousButton = new MediaButton(MediaButton.Glyph.PREVIOUS, CrystalButton.Kind.NORMAL);
+        MediaButton nextButton = new MediaButton(MediaButton.Glyph.NEXT, CrystalButton.Kind.NORMAL);
+        previousButton.setPreferredSize(new Dimension(52, 42));
+        nextButton.setPreferredSize(new Dimension(52, 42));
+        playPauseButton.setPreferredSize(new Dimension(64, 48));
+        previousButton.setToolTipText("Previous track");
+        nextButton.setToolTipText("Next track");
+        previousButton.addActionListener(e -> SoundManager.previousTrack());
+        playPauseButton.addActionListener(e -> SoundManager.togglePause());
+        nextButton.addActionListener(e -> SoundManager.nextTrack());
+
         JPanel controls = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
         controls.setOpaque(false);
-        controls.add(smallButton("<<", e -> SoundManager.previousTrack()));
+        controls.add(previousButton);
         controls.add(playPauseButton);
-        controls.add(smallButton(">>", e -> SoundManager.nextTrack()));
+        controls.add(nextButton);
 
+        card.setOpaque(false);
+        card.setBorder(BorderFactory.createEmptyBorder(12, 18, 14, 12));
         card.add(top, BorderLayout.NORTH);
-        card.add(trackLabel, BorderLayout.CENTER);
+        card.add(middle, BorderLayout.CENTER);
         card.add(controls, BorderLayout.SOUTH);
 
-        // ----- Collapsed button -----
-        showButton = smallButton("Music", e -> {
+        // ----- Khi thu nhỏ: chỉ còn 1 nút nốt nhạc -----
+        showButton.setPreferredSize(new Dimension(56, 46));
+        showButton.setToolTipText("Show Now Playing (drag to move, shortcut M)");
+        showButton.addActionListener(e -> {
             if (!dragged) {
                 setCollapsed(false);
             }
         });
-        showButton.setToolTipText("Show Now Playing (drag to move)");
 
         add(card, BorderLayout.CENTER);
 
-        // ----- Drag & drop: these parts can be grabbed to move the popup -----
+        // ----- Kéo thả: nắm vào những phần này để di chuyển popup -----
         Cursor move = Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR);
-        for (JComponent part : new JComponent[]{card, top, header, trackLabel, controls, showButton}) {
+        for (JComponent part : new JComponent[]{card, top, header, middle, trackLabel, controls, showButton}) {
             part.addMouseListener(dragHandler);
             part.addMouseMotionListener(dragHandler);
             if (part != showButton) {
@@ -87,10 +113,24 @@ public class NowPlayingPanel extends JPanel {
         setCollapsed(true);
     }
 
-    private JButton smallButton(String text, ActionListener action) {
-        CrystalButton button = new CrystalButton(text, CrystalButton.Kind.NORMAL, CrystalButton.Style.COMPACT);
-        button.addActionListener(action);
-        return button;
+    /** Nền thẻ: hình vát góc, viền tím, quầng sáng nhẹ. */
+    private void paintCard(Graphics2D g, int w, int h) {
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        Theme theme = ThemeManager.getTheme();
+        Shape shape = Gfx.blade(3, 3, w - 7, h - 7, 14);
+
+        for (int i = 2; i >= 1; i--) {
+            g2.setColor(Gfx.withAlpha(theme.accent, 26 / i));
+            g2.setStroke(new BasicStroke(i * 4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g2.draw(shape);
+        }
+        g2.setColor(Gfx.withAlpha(Gfx.mix(theme.button, theme.background, 0.2f), 245));
+        g2.fill(shape);
+        g2.setColor(Gfx.mix(theme.border, theme.accent, 0.5f));
+        g2.setStroke(new BasicStroke(1.5f));
+        g2.draw(shape);
+        g2.dispose();
     }
 
     // ================= DRAG & DROP =================
@@ -214,8 +254,10 @@ public class NowPlayingPanel extends JPanel {
         String name = SoundManager.getCurrentTrackName();
         trackLabel.setText(name);
         trackLabel.setToolTipText(name + "  (drag to move)");
-        playPauseButton.setText(SoundManager.isMusicPlaying() ? "||" : ">");
+        header.setText("NOW PLAYING  ·  " + (SoundManager.isGameMode() ? "GAME" : "MENU"));
+        playPauseButton.setGlyph(SoundManager.isMusicPlaying() ? MediaButton.Glyph.PAUSE : MediaButton.Glyph.PLAY);
         playPauseButton.setEnabled(SoundManager.hasMusic());
+        equalizer.repaint();
     }
 
     private void updateColors() {
@@ -223,10 +265,8 @@ public class NowPlayingPanel extends JPanel {
         SwingUtilities.updateComponentTreeUI(collapsed ? card : showButton);
 
         Theme theme = ThemeManager.getTheme();
-        card.setBackground(theme.button);
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(theme.border),
-                BorderFactory.createEmptyBorder(8, 12, 10, 12)));
+        header.setForeground(Gfx.mix(theme.text, theme.border, 0.45f));
+        trackLabel.setForeground(theme.text);
         repaint();
     }
 }

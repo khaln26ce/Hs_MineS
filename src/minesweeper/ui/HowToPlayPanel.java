@@ -44,13 +44,13 @@ public class HowToPlayPanel extends JPanel {
         box.setLayout(new BoxLayout(box, BoxLayout.Y_AXIS));
 
         JLabel title = new JLabel("HOW TO PLAY");
-        title.setFont(new Font("SansSerif", Font.BOLD, 40));
+        title.setFont(new Font(GameFonts.TITLE, Font.PLAIN, 40));
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
         box.add(title);
         box.add(Box.createVerticalStrut(10));
 
         JLabel guide = new JLabel(GUIDE);
-        guide.setFont(new Font("SansSerif", Font.PLAIN, 15));
+        guide.setFont(new Font(GameFonts.UI, Font.PLAIN, 15));
         guide.setAlignmentX(Component.CENTER_ALIGNMENT);
         box.add(guide);
         box.add(Box.createVerticalStrut(20));
