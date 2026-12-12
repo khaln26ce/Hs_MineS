@@ -34,6 +34,7 @@ public class MainWindow extends JFrame {
     private final EffectLayer effects = new EffectLayer();
     private final ConfirmOverlay confirm = new ConfirmOverlay();
     private final GameOverOverlay gameOver = new GameOverOverlay();
+    private final CustomGameOverlay customGame = new CustomGameOverlay();
     private String currentScreen = SCREEN_MENU;
 
     // Window mode (windowed / maximized / fullscreen)
@@ -77,6 +78,7 @@ public class MainWindow extends JFrame {
         JLayeredPane layers = getLayeredPane();
         layers.add(nowPlaying, JLayeredPane.PALETTE_LAYER);
         layers.add(gameOver, Integer.valueOf(JLayeredPane.PALETTE_LAYER - 1));   // màn kết quả, nằm dưới popup nhạc
+        layers.add(customGame, Integer.valueOf(JLayeredPane.MODAL_LAYER - 1));   // bảng Custom Game
         layers.add(confirm, JLayeredPane.MODAL_LAYER);      // bảng hỏi "có chắc không?"
         layers.add(effects, JLayeredPane.DRAG_LAYER);       // lớp hiệu ứng nằm trên cùng
         layers.addComponentListener(new ComponentAdapter() {
@@ -85,6 +87,7 @@ public class MainWindow extends JFrame {
                 nowPlaying.reposition();
                 effects.setBounds(0, 0, layers.getWidth(), layers.getHeight());
                 confirm.setBounds(0, 0, layers.getWidth(), layers.getHeight());
+                customGame.setBounds(0, 0, layers.getWidth(), layers.getHeight());
                 gameOver.reposition();
             }
         });
@@ -108,6 +111,8 @@ public class MainWindow extends JFrame {
         addShortcut(KeyEvent.VK_ESCAPE, "leaveFullscreen", () -> {
             if (confirm.isOpen()) {
                 confirm.cancel();                 // đang hỏi thoát: Esc = ở lại
+            } else if (customGame.isOpen()) {
+                customGame.cancel();              // đang mở Custom Game: Esc = huỷ
             } else if (windowMode == WindowMode.FULLSCREEN) {
                 toggleFullscreen();
             }
@@ -115,6 +120,8 @@ public class MainWindow extends JFrame {
         addShortcut(KeyEvent.VK_ENTER, "confirmDialog", () -> {
             if (confirm.isOpen()) {
                 confirm.confirm();                // đang hỏi thoát: Enter = đồng ý
+            } else if (customGame.isOpen()) {
+                customGame.start();               // đang mở Custom Game: Enter = bắt đầu
             }
         });
         addShortcut(KeyEvent.VK_F2, "newGameF2", this::resetIfPlaying);
@@ -258,6 +265,11 @@ public class MainWindow extends JFrame {
     /** Loé trắng khi vừa mở game. */
     public void playIntroFlash() {
         effects.flash(Color.WHITE, 600);
+    }
+
+    /** Mở bảng Custom Game. Bấm Start thì gọi onStart với {hàng, cột, mìn}. */
+    public void openCustomGame(int rows, int cols, int mines, java.util.function.Consumer<int[]> onStart) {
+        customGame.open(rows, cols, mines, onStart);
     }
 
     public void startGame(int rows, int cols, int mines) {

@@ -38,14 +38,6 @@ public class MainMenuPanel extends JPanel {
         center.add(box);
         add(center, BorderLayout.CENTER);
 
-        // ----- Phiên bản ở góc phải dưới -----
-        JLabel versionLabel = new JLabel(GameInfo.TITLE + " " + GameInfo.VERSION);
-        versionLabel.setFont(new Font(GameFonts.UI, Font.PLAIN, 12));
-        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 8));
-        footer.setOpaque(false);
-        footer.add(versionLabel);
-        add(footer, BorderLayout.SOUTH);
-
         updateLogo();
         ThemeManager.addListener(this::updateLogo);   // đổi theme thì đổi logo theo
     }

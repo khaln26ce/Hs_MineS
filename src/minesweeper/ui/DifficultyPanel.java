@@ -71,21 +71,17 @@ public class DifficultyPanel extends JPanel {
 
     /** Restores saved Custom values, fixing any number that is out of range. */
     public void setCustom(int rows, int cols, int mines) {
-        customRows = Math.max(CustomGameDialog.MIN_SIZE, Math.min(CustomGameDialog.MAX_ROWS, rows));
-        customCols = Math.max(CustomGameDialog.MIN_SIZE, Math.min(CustomGameDialog.MAX_COLS, cols));
+        customRows = Math.max(CustomGameOverlay.MIN_SIZE, Math.min(CustomGameOverlay.MAX_ROWS, rows));
+        customCols = Math.max(CustomGameOverlay.MIN_SIZE, Math.min(CustomGameOverlay.MAX_COLS, cols));
         customMines = Math.max(1, Math.min(customRows * customCols - 1, mines));
     }
 
     private void openCustomDialog() {
-        CustomGameDialog dialog = new CustomGameDialog(window, customRows, customCols, customMines);
-        int[] result = dialog.showDialog();
-        if (result == null) {
-            return;
-        }
-
-        customRows = result[0];
-        customCols = result[1];
-        customMines = result[2];
-        window.startGame(customRows, customCols, customMines);
+        window.openCustomGame(customRows, customCols, customMines, result -> {
+            customRows = result[0];
+            customCols = result[1];
+            customMines = result[2];
+            window.startGame(customRows, customCols, customMines);
+        });
     }
 }
